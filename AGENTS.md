@@ -15,6 +15,8 @@ says how it applies here. Where the two differ, an accepted ADR in `docs/adr/` w
 - **Tools** are pinned in `tools.mod` and run through `make` (`go tool -modfile=tools.mod ...`); never install them by hand.
   `make fmt` is `golangci-lint fmt` (gofumpt + goimports).
 - **Clock**: injected as `now func() time.Time` (the existing convention), not a `Clock` interface.
+- **Go skills** in `.claude/skills/` are vendored community defaults (see its README); this file and the ADRs win
+  where they disagree, and a library a skill suggests still needs a reason and an ADR.
 - **Not yet**: OpenTelemetry (until hosting, D12, is decided), a broker and the outbox, a real sign-in provider
   (`AUTH_MODE=dev` stands in behind the `Authenticator` port, 0003).
 - **Running and verifying**: [docs/getting-started.md](docs/getting-started.md), Part 2 (preflight, which checks a
