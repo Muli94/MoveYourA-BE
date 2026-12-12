@@ -7,6 +7,8 @@ openrouteservice key out of the app, protects the shared quota, and records how 
 
 ## Run locally
 
+Step by step, with troubleshooting and the rules for AI agents: [docs/getting-started.md](docs/getting-started.md).
+
 Needs Go and Docker. Put your openrouteservice key in `.env` first (`cp .env.example .env`, then fill in `ORS_API_KEY`).
 
 ```sh

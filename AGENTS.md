@@ -17,7 +17,9 @@ says how it applies here. Where the two differ, an accepted ADR in `docs/adr/` w
 - **Clock**: injected as `now func() time.Time` (the existing convention), not a `Clock` interface.
 - **Not yet**: OpenTelemetry (until hosting, D12, is decided), a broker and the outbox, a real sign-in provider
   (`AUTH_MODE=dev` stands in behind the `Authenticator` port, 0003).
-- **Commits**: Conventional Commits; the repository has no remote yet.
+- **Running and verifying**: [docs/getting-started.md](docs/getting-started.md), Part 2 (preflight, which checks a
+  change needs, smoke test, hooks). Never read or ask for secrets; never `git push` without the owner's yes.
+- **Commits**: Conventional Commits; remote `origin` is `git@github.com:Muli94/MoveYourA-BE.git`.
 
 Never, here in particular:
 
