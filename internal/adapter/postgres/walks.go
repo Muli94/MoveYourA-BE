@@ -10,9 +10,9 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"github.com/Muli94/moveyoura-api/internal/adapter/postgres/sqlcgen"
-	"github.com/Muli94/moveyoura-api/internal/domain/walk"
-	"github.com/Muli94/moveyoura-api/internal/platform/postgres"
+	"github.com/Muli94/MoveYourA-BE/internal/adapter/postgres/sqlcgen"
+	"github.com/Muli94/MoveYourA-BE/internal/domain/walk"
+	"github.com/Muli94/MoveYourA-BE/internal/platform/postgres"
 )
 
 // WalkRepository stores walks and monthly totals. It implements walk.Repository.

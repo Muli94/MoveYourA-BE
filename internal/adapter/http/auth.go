@@ -8,9 +8,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Muli94/moveyoura-api/internal/domain/account"
-	"github.com/Muli94/moveyoura-api/internal/domain/walk"
-	"github.com/Muli94/moveyoura-api/internal/platform/ratelimit"
+	"github.com/Muli94/MoveYourA-BE/internal/domain/account"
+	"github.com/Muli94/MoveYourA-BE/internal/domain/walk"
+	"github.com/Muli94/MoveYourA-BE/internal/platform/ratelimit"
 )
 
 // timeZoneHeader carries the device's IANA time zone; "this week" and "this month" are cut in it.

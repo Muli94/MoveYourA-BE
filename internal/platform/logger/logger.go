@@ -6,8 +6,8 @@ import (
 	"io"
 	"log/slog"
 
-	"github.com/Muli94/moveyoura-api/internal/config"
-	"github.com/Muli94/moveyoura-api/internal/platform/requestid"
+	"github.com/Muli94/MoveYourA-BE/internal/config"
+	"github.com/Muli94/MoveYourA-BE/internal/platform/requestid"
 )
 
 // New returns a logger in the given format and level. Records logged with a context carry its request_id.

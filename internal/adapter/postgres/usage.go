@@ -9,9 +9,9 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"github.com/Muli94/moveyoura-api/internal/adapter/postgres/sqlcgen"
-	"github.com/Muli94/moveyoura-api/internal/domain/usage"
-	"github.com/Muli94/moveyoura-api/internal/platform/postgres"
+	"github.com/Muli94/MoveYourA-BE/internal/adapter/postgres/sqlcgen"
+	"github.com/Muli94/MoveYourA-BE/internal/domain/usage"
+	"github.com/Muli94/MoveYourA-BE/internal/platform/postgres"
 )
 
 // UsageRepository stores routing attempts in routing_attempts. It implements usage.Repository.

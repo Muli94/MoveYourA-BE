@@ -6,11 +6,11 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/Muli94/moveyoura-api/internal/domain/account"
-	"github.com/Muli94/moveyoura-api/internal/domain/loop"
-	"github.com/Muli94/moveyoura-api/internal/domain/ranking"
-	"github.com/Muli94/moveyoura-api/internal/domain/usage"
-	"github.com/Muli94/moveyoura-api/internal/domain/walk"
+	"github.com/Muli94/MoveYourA-BE/internal/domain/account"
+	"github.com/Muli94/MoveYourA-BE/internal/domain/loop"
+	"github.com/Muli94/MoveYourA-BE/internal/domain/ranking"
+	"github.com/Muli94/MoveYourA-BE/internal/domain/usage"
+	"github.com/Muli94/MoveYourA-BE/internal/domain/walk"
 )
 
 // Error codes of the contract (contract/README.md). The app keys its messages on them.

@@ -11,8 +11,8 @@ import (
 	// Walks are cut on dates in the walker's IANA time zone; the distroless image has no zoneinfo of its own.
 	_ "time/tzdata"
 
-	"github.com/Muli94/moveyoura-api/internal/app"
-	"github.com/Muli94/moveyoura-api/internal/config"
+	"github.com/Muli94/MoveYourA-BE/internal/app"
+	"github.com/Muli94/MoveYourA-BE/internal/config"
 )
 
 // version is set at build time: -ldflags "-X main.version=...".

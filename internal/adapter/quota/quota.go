@@ -7,8 +7,8 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/Muli94/moveyoura-api/internal/domain/loop"
-	"github.com/Muli94/moveyoura-api/internal/platform/ratelimit"
+	"github.com/Muli94/MoveYourA-BE/internal/domain/loop"
+	"github.com/Muli94/MoveYourA-BE/internal/platform/ratelimit"
 )
 
 // Provider spends one unit of the budget per call and opens the breaker when the upstream refuses access.

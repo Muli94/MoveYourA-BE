@@ -9,8 +9,8 @@ import (
 	"runtime/debug"
 	"time"
 
-	"github.com/Muli94/moveyoura-api/internal/platform/ratelimit"
-	"github.com/Muli94/moveyoura-api/internal/platform/requestid"
+	"github.com/Muli94/MoveYourA-BE/internal/platform/ratelimit"
+	"github.com/Muli94/MoveYourA-BE/internal/platform/requestid"
 )
 
 const requestIDHeader = "X-Request-ID"

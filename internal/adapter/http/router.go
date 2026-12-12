@@ -8,9 +8,9 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/Muli94/moveyoura-api/internal/domain/loop"
-	"github.com/Muli94/moveyoura-api/internal/domain/usage"
-	"github.com/Muli94/moveyoura-api/internal/platform/ratelimit"
+	"github.com/Muli94/MoveYourA-BE/internal/domain/loop"
+	"github.com/Muli94/MoveYourA-BE/internal/domain/usage"
+	"github.com/Muli94/MoveYourA-BE/internal/platform/ratelimit"
 )
 
 // LoopGenerator generates one loop; *loop.Service implements it.

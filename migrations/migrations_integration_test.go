@@ -9,8 +9,8 @@ import (
 	"github.com/jackc/pgx/v5/stdlib"
 	"github.com/pressly/goose/v3"
 
-	"github.com/Muli94/moveyoura-api/internal/platform/postgres/postgrestest"
-	"github.com/Muli94/moveyoura-api/migrations"
+	"github.com/Muli94/MoveYourA-BE/internal/platform/postgres/postgrestest"
+	"github.com/Muli94/MoveYourA-BE/migrations"
 )
 
 // Every migration must roll back cleanly and apply again.

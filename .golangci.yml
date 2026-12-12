@@ -63,4 +63,4 @@ formatters:
   settings:
     goimports:
       local-prefixes:
-        - github.com/Muli94/moveyoura-api
+        - github.com/Muli94/MoveYourA-BE

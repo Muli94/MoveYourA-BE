@@ -8,7 +8,7 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/Muli94/moveyoura-api/internal/domain/loop"
+	"github.com/Muli94/MoveYourA-BE/internal/domain/loop"
 )
 
 const maxRequestBytes = 4 << 10

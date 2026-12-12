@@ -13,7 +13,7 @@ import (
 
 	"github.com/google/uuid"
 
-	"github.com/Muli94/moveyoura-api/internal/domain/account"
+	"github.com/Muli94/MoveYourA-BE/internal/domain/account"
 )
 
 // ProDays is how long a ":pro" token's Pro lasts from the request.

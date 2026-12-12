@@ -11,11 +11,11 @@ import (
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"github.com/Muli94/moveyoura-api/internal/domain/account"
-	"github.com/Muli94/moveyoura-api/internal/domain/ranking"
-	"github.com/Muli94/moveyoura-api/internal/domain/walk"
-	"github.com/Muli94/moveyoura-api/internal/platform/postgres"
-	"github.com/Muli94/moveyoura-api/internal/platform/postgres/postgrestest"
+	"github.com/Muli94/MoveYourA-BE/internal/domain/account"
+	"github.com/Muli94/MoveYourA-BE/internal/domain/ranking"
+	"github.com/Muli94/MoveYourA-BE/internal/domain/walk"
+	"github.com/Muli94/MoveYourA-BE/internal/platform/postgres"
+	"github.com/Muli94/MoveYourA-BE/internal/platform/postgres/postgrestest"
 )
 
 var (

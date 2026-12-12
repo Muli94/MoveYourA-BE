@@ -7,8 +7,8 @@ import (
 	"log/slog"
 	"testing"
 
-	"github.com/Muli94/moveyoura-api/internal/config"
-	"github.com/Muli94/moveyoura-api/internal/platform/requestid"
+	"github.com/Muli94/MoveYourA-BE/internal/config"
+	"github.com/Muli94/MoveYourA-BE/internal/platform/requestid"
 )
 
 func TestNewAddsRequestIDFromContext(t *testing.T) {

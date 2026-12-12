@@ -11,7 +11,7 @@ import (
 
 	"github.com/google/uuid"
 
-	"github.com/Muli94/moveyoura-api/internal/domain/walk"
+	"github.com/Muli94/MoveYourA-BE/internal/domain/walk"
 )
 
 const monthLayout = "2006-01"

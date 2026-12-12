@@ -14,8 +14,8 @@ import (
 	"github.com/pressly/goose/v3"
 	tcpostgres "github.com/testcontainers/testcontainers-go/modules/postgres"
 
-	"github.com/Muli94/moveyoura-api/internal/platform/postgres"
-	"github.com/Muli94/moveyoura-api/migrations"
+	"github.com/Muli94/MoveYourA-BE/internal/platform/postgres"
+	"github.com/Muli94/MoveYourA-BE/migrations"
 )
 
 // Image is the PostgreSQL version of deploy/docker-compose.yml.

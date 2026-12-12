@@ -10,7 +10,7 @@ import (
 
 	"github.com/google/uuid"
 
-	"github.com/Muli94/moveyoura-api/internal/domain/account"
+	"github.com/Muli94/MoveYourA-BE/internal/domain/account"
 )
 
 // Page sizes. The app shows the top 50 (its RANKING_LIST_LENGTH).

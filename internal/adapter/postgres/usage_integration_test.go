@@ -7,8 +7,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Muli94/moveyoura-api/internal/domain/usage"
-	"github.com/Muli94/moveyoura-api/internal/platform/postgres/postgrestest"
+	"github.com/Muli94/MoveYourA-BE/internal/domain/usage"
+	"github.com/Muli94/MoveYourA-BE/internal/platform/postgres/postgrestest"
 )
 
 func TestUsageRepository(t *testing.T) {

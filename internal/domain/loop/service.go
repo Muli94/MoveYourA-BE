@@ -6,7 +6,7 @@ import (
 	"log/slog"
 	"time"
 
-	"github.com/Muli94/moveyoura-api/internal/domain/usage"
+	"github.com/Muli94/MoveYourA-BE/internal/domain/usage"
 )
 
 // RouteProvider computes one walking round trip. Implementations return the errors of this package.

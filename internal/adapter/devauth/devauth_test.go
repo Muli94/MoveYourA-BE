@@ -8,7 +8,7 @@ import (
 
 	"github.com/google/uuid"
 
-	"github.com/Muli94/moveyoura-api/internal/domain/account"
+	"github.com/Muli94/MoveYourA-BE/internal/domain/account"
 )
 
 type fakeAccounts struct {

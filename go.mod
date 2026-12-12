@@ -1,4 +1,4 @@
-module github.com/Muli94/moveyoura-api
+module github.com/Muli94/MoveYourA-BE
 
 go 1.27.0
 

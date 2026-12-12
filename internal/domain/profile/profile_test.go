@@ -8,9 +8,9 @@ import (
 
 	"github.com/google/uuid"
 
-	"github.com/Muli94/moveyoura-api/internal/domain/account"
-	"github.com/Muli94/moveyoura-api/internal/domain/ranking"
-	"github.com/Muli94/moveyoura-api/internal/domain/walk"
+	"github.com/Muli94/MoveYourA-BE/internal/domain/account"
+	"github.com/Muli94/MoveYourA-BE/internal/domain/ranking"
+	"github.com/Muli94/MoveYourA-BE/internal/domain/walk"
 )
 
 func date(y int, m time.Month, d int) time.Time {

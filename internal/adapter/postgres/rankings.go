@@ -10,9 +10,9 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"github.com/Muli94/moveyoura-api/internal/adapter/postgres/sqlcgen"
-	"github.com/Muli94/moveyoura-api/internal/domain/ranking"
-	"github.com/Muli94/moveyoura-api/internal/platform/postgres"
+	"github.com/Muli94/MoveYourA-BE/internal/adapter/postgres/sqlcgen"
+	"github.com/Muli94/MoveYourA-BE/internal/domain/ranking"
+	"github.com/Muli94/MoveYourA-BE/internal/platform/postgres"
 )
 
 // RankingRepository reads rankings from monthly_totals. It implements ranking.Repository.

@@ -16,7 +16,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Muli94/moveyoura-api/internal/domain/loop"
+	"github.com/Muli94/MoveYourA-BE/internal/domain/loop"
 )
 
 // Internal error codes from the openrouteservice error reference.
