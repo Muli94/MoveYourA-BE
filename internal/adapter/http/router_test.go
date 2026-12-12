@@ -7,6 +7,7 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/Muli94/MoveYourA-BE/internal/domain/usage"
 )
@@ -109,6 +110,22 @@ func TestUsageDaily(t *testing.T) {
 		byOutcome := body["byOutcome"].(map[string]any)
 		if body["date"] != "2026-12-01" || body["total"] != 2.0 || byOutcome["served"] != 2.0 || len(byOutcome) != len(usage.Outcomes) {
 			t.Fatalf("body %v", body)
+		}
+	})
+
+	t.Run("without a date it is today on the server's clock", func(t *testing.T) {
+		t.Parallel()
+		h := newHarness(t, limits{})
+		h.post(validBody)
+
+		rec := h.do(http.MethodGet, "/usage/daily", "")
+
+		if rec.Code != http.StatusOK {
+			t.Fatalf("status %d, body %s", rec.Code, rec.Body)
+		}
+		body := decode(t, rec.Body.Bytes()).(map[string]any)
+		if want := testNow.UTC().Format(time.DateOnly); body["date"] != want || body["total"] != 1.0 {
+			t.Fatalf("body %v, want date %s and total 1", body, want)
 		}
 	})
 

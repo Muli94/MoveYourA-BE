@@ -16,12 +16,13 @@ type usageResponse struct {
 
 type usageHandler struct {
 	usage UsageReporter
+	now   func() time.Time
 	log   *slog.Logger
 }
 
 // ServeHTTP answers GET /usage/daily?date=YYYY-MM-DD; without date, today in UTC.
 func (h *usageHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
-	day := time.Now().UTC()
+	day := h.now().UTC()
 	if v := r.URL.Query().Get("date"); v != "" {
 		parsed, err := time.Parse(time.DateOnly, v)
 		if err != nil {

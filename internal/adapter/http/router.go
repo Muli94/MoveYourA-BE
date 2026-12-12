@@ -52,7 +52,7 @@ func NewRouter(d Deps) http.Handler {
 	mux.HandleFunc("GET /healthz", healthz)
 	mux.Handle("GET /readyz", readyz(d.Database))
 	mux.Handle("POST /walks/loop", clientLimit(d.Clients, &loopHandler{loops: d.Loops, log: d.Logger}))
-	mux.Handle("GET /usage/daily", &usageHandler{usage: d.Usage, log: d.Logger})
+	mux.Handle("GET /usage/daily", &usageHandler{usage: d.Usage, now: d.Now, log: d.Logger})
 	mux.Handle("POST /walks", requireUser(d.Auth, d.Logger, userLimit(d.Walkers, &walksHandler{walks: d.Walks, log: d.Logger})))
 	mux.Handle("GET /me/profile", requireUser(d.Auth, d.Logger, &profileHandler{profiles: d.Profiles, log: d.Logger}))
 	mux.Handle("GET /rankings/monthly", clientLimit(d.Readers, optionalUser(d.Auth, d.Logger, &rankingsHandler{rankings: d.Rankings, now: d.Now, log: d.Logger})))
