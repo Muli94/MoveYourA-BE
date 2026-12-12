@@ -34,13 +34,7 @@ func (h *usageHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 
 	summary, err := h.usage.Daily(r.Context(), day)
 	if err != nil {
-		apiErr := toAPIError(err)
-		if apiErr == errInternal {
-			h.log.ErrorContext(r.Context(), "usage summary failed", "error", err.Error())
-		}
-		if apiErr != nil {
-			writeError(w, apiErr)
-		}
+		respondError(w, r, h.log, "usage summary failed", err)
 		return
 	}
 

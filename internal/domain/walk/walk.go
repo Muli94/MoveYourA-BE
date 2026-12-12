@@ -3,8 +3,9 @@
 package walk
 
 import (
+	"maps"
 	"math"
-	"sort"
+	"slices"
 	"strings"
 	"time"
 
@@ -71,11 +72,7 @@ type ValidationError struct {
 }
 
 func (e *ValidationError) Error() string {
-	names := make([]string, 0, len(e.Fields))
-	for name := range e.Fields {
-		names = append(names, name)
-	}
-	sort.Strings(names)
+	names := slices.Sorted(maps.Keys(e.Fields))
 	parts := make([]string, len(names))
 	for i, name := range names {
 		parts[i] = name + " " + e.Fields[name]

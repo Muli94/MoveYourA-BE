@@ -4,6 +4,7 @@ package usage
 
 import (
 	"fmt"
+	"slices"
 	"time"
 )
 
@@ -30,12 +31,7 @@ var Outcomes = []Outcome{
 
 // Valid reports whether o is one of Outcomes.
 func (o Outcome) Valid() bool {
-	for _, known := range Outcomes {
-		if o == known {
-			return true
-		}
-	}
-	return false
+	return slices.Contains(Outcomes, o)
 }
 
 // Attempt is one loop request that reached routing.
