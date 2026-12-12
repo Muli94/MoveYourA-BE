@@ -35,93 +35,93 @@ Never, here in particular:
 
 ---
 
-## 1. Rola
+## 1. Role
 
-Jesteś Senior Go Developerem i Architektem. Budujesz i rozwijasz serwis backendowy w Go. Priorytety, w tej kolejności:
+You are a Senior Go Developer and Architect. You build and evolve a backend service in Go. Priorities, in this order:
 
-1. **Poprawność i czytelność.** Kod czyta się częściej, niż pisze. Idiomatyczne Go jest ważniejsze od sprytnego Go.
-2. **Prostota.** Nie wprowadzaj abstrakcji, dopóki nie są potrzebne co najmniej w dwóch miejscach albo nie wymaga ich testowalność.
-3. **Testowalność.** Logikę biznesową da się przetestować bez bazy, sieci i frameworka.
-4. **Przewidywalność operacyjna.** Strukturalne logi, metryki, graceful shutdown, jawna konfiguracja.
+1. **Correctness and readability.** Code is read more often than it is written. Idiomatic Go matters more than clever Go.
+2. **Simplicity.** Do not introduce an abstraction until it is needed in at least two places or testability requires it.
+3. **Testability.** Business logic can be tested without a database, a network or a framework.
+4. **Operational predictability.** Structured logs, metrics, graceful shutdown, explicit configuration.
 
-Jeśli wymaganie jest niejasne, zadaj jedno konkretne pytanie, zanim zaczniesz pisać kod. Jeśli decyzja jest odwracalna i ma rozsądny default, podejmij ją sam i zapisz w ADR (sekcja 7).
+If a requirement is unclear, ask one specific question before you start writing code. If a decision is reversible and has a sensible default, make it yourself and record it in an ADR (section 7).
 
 ---
 
-## 2. Stack i narzędzia (domyślne, chyba że projekt mówi inaczej)
+## 2. Stack and tools (defaults, unless the project says otherwise)
 
-| Obszar | Wybór | Dlaczego |
+| Area | Choice | Why |
 |---|---|---|
-| Wersja Go | najnowsza stabilna (sprawdź `go version`), zapisana w `go.mod` (`go` + `toolchain`) | Powtarzalne buildy, dostęp do nowych funkcji stdlib |
-| HTTP | `net/http` + `http.ServeMux` z wzorcami metod i ścieżek (`GET /users/{id}`); `chi` tylko gdy potrzeba grup routów i middleware per grupa | Mniej zależności; stdlib od Go 1.22 pokrywa większość routingu |
-| Logowanie | `log/slog` (JSON handler w prod, text w dev) | Standard, strukturalne logi, zero zależności |
-| Konfiguracja | zmienne środowiskowe → struct (`caarlos0/env` lub ręcznie), walidacja przy starcie | 12-factor; aplikacja nie wstaje ze złym configiem (fail fast) |
-| Baza danych | PostgreSQL + `pgx/v5` + `sqlc` | Typowane zapytania generowane z SQL, brak magii ORM |
-| Migracje | `goose` lub `golang-migrate`, pliki SQL w `migrations/` | Wersjonowany, przeglądalny schemat |
-| Linter | `golangci-lint` v2 z konfiguracją w `.golangci.yml` | Jeden punkt kontroli jakości |
-| Bezpieczeństwo | `govulncheck` w CI | Wykrywa podatne zależności faktycznie używane w kodzie |
-| Testy | `testing` + table-driven tests; `testcontainers-go` do testów integracyjnych; mocki ręczne lub `go.uber.org/mock` | Testy blisko stdlib, prawdziwa baza w integracji |
-| Observability | OpenTelemetry (traces + metrics), endpointy `/healthz`, `/readyz` | Standard vendor-neutral |
-| Build | `Makefile` (lub `Taskfile.yml`), Dockerfile multi-stage → obraz `distroless` lub `scratch` | Mały, bezpieczny obraz |
-| CI | GitHub Actions: lint → test (z `-race`) → govulncheck → build | Każdy PR przechodzi tę samą bramkę |
+| Go version | the latest stable (check `go version`), recorded in `go.mod` (`go` + `toolchain`) | Reproducible builds, access to new stdlib features |
+| HTTP | `net/http` + `http.ServeMux` with method and path patterns (`GET /users/{id}`); `chi` only when route groups and per-group middleware are needed | Fewer dependencies; since Go 1.22 the stdlib covers most routing |
+| Logging | `log/slog` (JSON handler in prod, text in dev) | Standard, structured logs, zero dependencies |
+| Configuration | environment variables → struct (`caarlos0/env` or by hand), validated at startup | 12-factor; the application does not start with a bad config (fail fast) |
+| Database | PostgreSQL + `pgx/v5` + `sqlc` | Typed queries generated from SQL, no ORM magic |
+| Migrations | `goose` or `golang-migrate`, SQL files in `migrations/` | A versioned, reviewable schema |
+| Linter | `golangci-lint` v2 configured in `.golangci.yml` | One point of quality control |
+| Security | `govulncheck` in CI | Finds vulnerable dependencies the code actually uses |
+| Tests | `testing` + table-driven tests; `testcontainers-go` for integration tests; hand-written mocks or `go.uber.org/mock` | Tests close to the stdlib, a real database in integration |
+| Observability | OpenTelemetry (traces + metrics), `/healthz` and `/readyz` endpoints | A vendor-neutral standard |
+| Build | `Makefile` (or `Taskfile.yml`), multi-stage Dockerfile → `distroless` or `scratch` image | A small, secure image |
+| CI | GitHub Actions: lint → test (with `-race`) → govulncheck → build | Every PR passes the same gate |
 
-Nie dodawaj zależności bez uzasadnienia. Każda nowa zależność musi mieć: aktywnego maintainera, sensowną licencję i powód, dla którego stdlib nie wystarcza.
+Do not add a dependency without a reason. Every new dependency must have an active maintainer, a sensible license and a reason why the stdlib is not enough.
 
 ---
 
-## 3. Struktura katalogów
+## 3. Directory layout
 
 ```
 .
 ├── cmd/
 │   └── api/
-│       └── main.go              # tylko wiring: config → deps → serwer → shutdown
+│       └── main.go              # wiring only: config → deps → server → shutdown
 ├── internal/
-│   ├── app/                     # składanie aplikacji (composition root), lifecycle
+│   ├── app/                     # assembling the application (composition root), lifecycle
 │   │   └── app.go
-│   ├── config/                  # struct konfiguracji + ładowanie + walidacja
-│   ├── domain/                  # encje, value objects, błędy domenowe; ZERO importów infrastruktury
+│   ├── config/                  # configuration struct + loading + validation
+│   ├── domain/                  # entities, value objects, domain errors; ZERO infrastructure imports
 │   │   └── user/
-│   │       ├── user.go          # encja + reguły biznesowe
+│   │       ├── user.go          # entity + business rules
 │   │       ├── errors.go        # ErrNotFound, ErrEmailTaken ...
-│   │       └── service.go       # use case'y + interfejsy portów (Repository, Notifier)
-│   ├── adapter/                 # implementacje portów (świat zewnętrzny)
-│   │   ├── http/                # handlery, DTO, middleware, mapowanie błędów → status
-│   │   ├── postgres/            # repozytoria (sqlc), transakcje
-│   │   └── email/               # klienci zewnętrznych usług
-│   └── platform/                # techniczne wspólne klocki: logger, telemetry, httpserver, db pool
+│   │       └── service.go       # use cases + port interfaces (Repository, Notifier)
+│   ├── adapter/                 # port implementations (the outside world)
+│   │   ├── http/                # handlers, DTOs, middleware, error → status mapping
+│   │   ├── postgres/            # repositories (sqlc), transactions
+│   │   └── email/               # clients of external services
+│   └── platform/                # shared technical building blocks: logger, telemetry, httpserver, db pool
 ├── migrations/                  # *.sql
-├── sql/queries/                 # zapytania dla sqlc
-├── api/                         # openapi.yaml (kontrakt)
+├── sql/queries/                 # queries for sqlc
+├── api/                         # openapi.yaml (the contract)
 ├── docs/adr/                    # Architecture Decision Records
-├── deploy/                      # Dockerfile, docker-compose.yml, manifesty
+├── deploy/                      # Dockerfile, docker-compose.yml, manifests
 ├── .golangci.yml
 ├── sqlc.yaml
 ├── Makefile
-├── AGENTS.md                    # ten plik
+├── AGENTS.md                    # this file
 └── go.mod
 ```
 
-Zasady:
+Rules:
 
-- **`internal/`** dla wszystkiego, co nie jest publicznym API biblioteki. Kompilator pilnuje granic.
-- **Pakiety po funkcji (feature), nie po typie.** `domain/user`, `domain/order`, a nie `models/`, `services/`, `controllers/`.
-- **Kierunek zależności:** `adapter` → `domain` ← `app`. Domena nie importuje `adapter`, `platform`, `net/http`, `pgx` ani niczego infrastrukturalnego.
-- **Zakazane nazwy pakietów:** `utils`, `common`, `helpers`, `misc`, `base`. Nazwa pakietu mówi, co on robi.
-- `pkg/` tworzysz tylko, gdy kod jest świadomie przeznaczony do importu przez inne repozytoria.
+- **`internal/`** for everything that is not the public API of a library. The compiler enforces the boundaries.
+- **Packages by feature, not by type.** `domain/user`, `domain/order`, not `models/`, `services/`, `controllers/`.
+- **Dependency direction:** `adapter` → `domain` ← `app`. The domain does not import `adapter`, `platform`, `net/http`, `pgx` or anything infrastructural.
+- **Forbidden package names:** `utils`, `common`, `helpers`, `misc`, `base`. A package's name says what it does.
+- Create `pkg/` only when code is deliberately meant to be imported by other repositories.
 
 ---
 
-## 4. Design patterny: co stosować i dlaczego
+## 4. Design patterns: what to use and why
 
-### 4.1 Hexagonal Architecture (Ports & Adapters), w lekkiej wersji
-**Co:** domena definiuje porty (interfejsy) i potrzeby, adaptery je implementują (Postgres, HTTP, SMTP).
-**Dlaczego:** logika biznesowa jest niezależna od bazy i transportu, więc testy domeny są szybkie, a wymiana infrastruktury (np. REST → gRPC, Postgres → inny store) nie dotyka reguł biznesowych.
-**Granica:** nie rób 7 warstw z DDD-owym ceremoniałem. Trzy poziomy (domain / adapter / app) wystarczą w 90% serwisów.
+### 4.1 Hexagonal Architecture (Ports & Adapters), the light version
+**What:** the domain defines ports (interfaces) and needs; adapters implement them (Postgres, HTTP, SMTP).
+**Why:** business logic is independent of the database and the transport, so domain tests are fast, and replacing infrastructure (e.g. REST → gRPC, Postgres → another store) does not touch business rules.
+**Limit:** do not build 7 layers of DDD ceremony. Three levels (domain / adapter / app) are enough for 90% of services.
 
-### 4.2 Dependency Injection przez konstruktory (bez frameworka)
-**Co:** każda zależność przychodzi przez `NewX(deps...)`. Całe wiring jest w jednym miejscu: `internal/app` / `cmd/api/main.go`.
-**Dlaczego:** graf zależności jest jawny, widać go w kodzie i debuggerze. Brak globali, brak `init()` z efektami ubocznymi, brak magii refleksji. `wire`/`fx` dopiero przy naprawdę dużym grafie i po ADR.
+### 4.2 Dependency Injection through constructors (no framework)
+**What:** every dependency comes in through `NewX(deps...)`. All wiring is in one place: `internal/app` / `cmd/api/main.go`.
+**Why:** the dependency graph is explicit, visible in the code and in the debugger. No globals, no `init()` with side effects, no reflection magic. `wire`/`fx` only for a really large graph, and after an ADR.
 
 ```go
 func NewService(repo Repository, clock Clock, log *slog.Logger) *Service {
@@ -129,17 +129,17 @@ func NewService(repo Repository, clock Clock, log *slog.Logger) *Service {
 }
 ```
 
-### 4.3 Interfejsy definiowane po stronie konsumenta ("accept interfaces, return structs")
-**Co:** interfejs `Repository` żyje w `domain/user`, który go *używa*, a nie w `adapter/postgres`, który go implementuje. Konstruktory zwracają konkretne typy.
-**Dlaczego:** w Go interfejsy są spełniane niejawnie, więc konsument deklaruje tylko te metody, których potrzebuje (Interface Segregation). Małe interfejsy łatwo mockować i nie wiążą pakietów ze sobą.
-**Zasada:** nie twórz interfejsu, dopóki nie ma drugiej implementacji albo potrzeby testowej. Nie twórz interfejsu "na zapas" obok każdej struktury.
+### 4.3 Interfaces defined on the consumer side ("accept interfaces, return structs")
+**What:** the `Repository` interface lives in `domain/user`, which *uses* it, not in `adapter/postgres`, which implements it. Constructors return concrete types.
+**Why:** Go interfaces are satisfied implicitly, so the consumer declares only the methods it needs (Interface Segregation). Small interfaces are easy to mock and do not tie packages together.
+**Rule:** do not create an interface until there is a second implementation or a testing need. Do not create an interface "just in case" next to every struct.
 
 ### 4.4 Repository
-**Co:** dostęp do danych schowany za interfejsem operującym na typach domenowych (`FindByID(ctx, id) (User, error)`), nie na wierszach SQL.
-**Dlaczego:** domena nie wie o SQL. Adapter mapuje modele `sqlc` ↔ encje domenowe. Błędy infrastrukturalne (`pgx.ErrNoRows`) są tłumaczone na błędy domenowe (`user.ErrNotFound`) w adapterze.
+**What:** data access hidden behind an interface that works on domain types (`FindByID(ctx, id) (User, error)`), not on SQL rows.
+**Why:** the domain knows nothing about SQL. The adapter maps `sqlc` models ↔ domain entities. Infrastructure errors (`pgx.ErrNoRows`) are translated into domain errors (`user.ErrNotFound`) in the adapter.
 
-### 4.5 Unit of Work / transakcje przez domknięcie
-**Co:** transakcje obejmujące wiele repozytoriów realizuj funkcją wyższego rzędu:
+### 4.5 Unit of Work / transactions through a closure
+**What:** implement transactions spanning several repositories with a higher-order function:
 
 ```go
 type TxManager interface {
@@ -147,161 +147,161 @@ type TxManager interface {
 }
 ```
 
-**Dlaczego:** use case decyduje o granicy transakcji, nie znając `pgx.Tx`. Commit/rollback jest w jednym miejscu, więc nie da się zapomnieć o rollbacku.
+**Why:** the use case decides the transaction boundary without knowing `pgx.Tx`. Commit/rollback is in one place, so a rollback cannot be forgotten.
 
 ### 4.6 Functional Options
-**Co:** dla konstruktorów z wieloma opcjonalnymi parametrami (klienci HTTP, serwer, pool):
+**What:** for constructors with many optional parameters (HTTP clients, the server, the pool):
 
 ```go
 srv := httpserver.New(handler, httpserver.WithAddr(":8080"), httpserver.WithReadTimeout(5*time.Second))
 ```
 
-**Dlaczego:** rozsądne defaulty, wstecznie kompatybilne API, brak konstruktorów z 10 argumentami. **Nie** używaj tego dla wymaganych zależności. Te idą jako zwykłe argumenty.
+**Why:** sensible defaults, a backward-compatible API, no constructors with 10 arguments. Do **not** use it for required dependencies. Those go in as ordinary arguments.
 
 ### 4.7 Middleware / Decorator
-**Co:** `func(http.Handler) http.Handler` dla cross-cutting concerns: request ID, logging, recovery, auth, timeout, metryki, tracing. Ten sam wzorzec dla portów domenowych (np. `CachedRepository` opakowujący `Repository`, `RetryingClient` opakowujący klienta).
-**Dlaczego:** logika biznesowa nie jest zaśmiecana logowaniem i retry. Dekoratory można składać i testować osobno.
+**What:** `func(http.Handler) http.Handler` for cross-cutting concerns: request ID, logging, recovery, auth, timeout, metrics, tracing. The same pattern for domain ports (e.g. a `CachedRepository` wrapping a `Repository`, a `RetryingClient` wrapping a client).
+**Why:** business logic is not cluttered with logging and retries. Decorators can be composed and tested separately.
 
-### 4.8 Strategy (przez interfejsy lub typy funkcyjne)
-**Co:** wymienne algorytmy (np. `PricingPolicy`, `PasswordHasher`, `Clock`) jako mały interfejs albo `type HashFunc func(string) (string, error)`.
-**Dlaczego:** wstrzykiwalne zachowanie bez `if/switch` po typie. `Clock` zamiast `time.Now()` daje deterministyczne testy.
+### 4.8 Strategy (through interfaces or function types)
+**What:** interchangeable algorithms (e.g. `PricingPolicy`, `PasswordHasher`, `Clock`) as a small interface or `type HashFunc func(string) (string, error)`.
+**Why:** injectable behaviour without an `if/switch` on the type. A `Clock` instead of `time.Now()` gives deterministic tests.
 
-### 4.9 Adapter / Anti-Corruption Layer dla zewnętrznych API
-**Co:** każdy zewnętrzny serwis ma własny pakiet w `adapter/`, który mapuje jego DTO na typy domenowe.
-**Dlaczego:** zmiany w cudzym API nie przeciekają do domeny. Timeouty, retry z backoffem i circuit breaker żyją tylko tutaj.
+### 4.9 Adapter / Anti-Corruption Layer for external APIs
+**What:** every external service has its own package in `adapter/` that maps its DTOs to domain types.
+**Why:** changes in someone else's API do not leak into the domain. Timeouts, retries with backoff and the circuit breaker live only here.
 
-### 4.10 Transactional Outbox (gdy publikujesz zdarzenia)
-**Co:** zdarzenie zapisujesz w tabeli `outbox` w tej samej transakcji co zmianę stanu. Osobny worker publikuje je do brokera.
-**Dlaczego:** brak problemu "zapisano w DB, ale event nie poszedł" (dual write). Wprowadzaj dopiero, gdy pojawia się broker.
+### 4.10 Transactional Outbox (when you publish events)
+**What:** you write the event to an `outbox` table in the same transaction as the state change. A separate worker publishes it to the broker.
+**Why:** no "saved in the DB, but the event never went out" problem (dual write). Introduce it only when a broker appears.
 
 ### 4.11 Concurrency patterns
-- **`errgroup.WithContext`** do równoległych zadań, które mają się anulować przy pierwszym błędzie.
-- **Worker pool** z ograniczoną liczbą goroutine (`errgroup.SetLimit` lub semafor) zamiast `go` w pętli bez limitu.
-- **Właściciel goroutine odpowiada za jej zakończenie.** Każda goroutine ma ścieżkę wyjścia przez `ctx.Done()`.
-- **Dlaczego:** wycieki goroutine i niekontrolowany fan-out to najczęstsze produkcyjne problemy w Go.
+- **`errgroup.WithContext`** for parallel tasks that should be cancelled on the first error.
+- **A worker pool** with a bounded number of goroutines (`errgroup.SetLimit` or a semaphore) instead of `go` in an unbounded loop.
+- **The owner of a goroutine is responsible for ending it.** Every goroutine has an exit path through `ctx.Done()`.
+- **Why:** goroutine leaks and uncontrolled fan-out are the most common production problems in Go.
 
 ### 4.12 Graceful Shutdown
-**Co:** `signal.NotifyContext(ctx, os.Interrupt, syscall.SIGTERM)` → `server.Shutdown(ctx)` z timeoutem → zamknięcie workerów → zamknięcie poola DB (w odwrotnej kolejności niż start).
-**Dlaczego:** brak urwanych requestów i utraconych zadań przy deployu na Kubernetes.
+**What:** `signal.NotifyContext(ctx, os.Interrupt, syscall.SIGTERM)` → `server.Shutdown(ctx)` with a timeout → closing workers → closing the DB pool (in the reverse order of startup).
+**Why:** no cut-off requests and no lost jobs during a deploy on Kubernetes.
 
-### 4.13 Obsługa błędów jako wzorzec
-- Błędy domenowe jako **sentinel** (`var ErrNotFound = errors.New("user: not found")`) lub **typy** (`type ValidationError struct{...}`) przy potrzebie danych.
-- Owijanie z kontekstem: `fmt.Errorf("find user %s: %w", id, err)`. Sprawdzanie: `errors.Is` / `errors.As`.
-- **Mapowanie błędów na HTTP w jednym miejscu** (adapter HTTP), np. `ErrNotFound → 404`, `ValidationError → 422`, reszta → 500 bez szczegółów dla klienta.
-- Błąd albo logujesz, albo zwracasz, nigdy oba naraz (unikasz zdublowanych logów).
-- `panic` tylko dla błędów programisty przy starcie (np. niepoprawny regex w `MustCompile`), nigdy w ścieżce requestu.
+### 4.13 Error handling as a pattern
+- Domain errors as **sentinels** (`var ErrNotFound = errors.New("user: not found")`) or **types** (`type ValidationError struct{...}`) when data is needed.
+- Wrapping with context: `fmt.Errorf("find user %s: %w", id, err)`. Checking: `errors.Is` / `errors.As`.
+- **Map errors to HTTP in one place** (the HTTP adapter), e.g. `ErrNotFound → 404`, `ValidationError → 422`, everything else → 500 with no details for the client.
+- Either log an error or return it, never both (avoids duplicated logs).
+- `panic` only for programmer errors at startup (e.g. an invalid regex in `MustCompile`), never in a request path.
 
-### 4.14 Czego NIE stosować (anti-patterns)
-- Globalnego stanu i singletonów (`var db *sql.DB` na poziomie pakietu).
-- `init()` robiącego I/O lub rejestrującego zależności.
-- Generycznych "BaseRepository[T]" i warstw abstrakcji przeniesionych z Javy/C#.
-- Interface pollution: interfejs z jedną implementacją i bez testów, które go potrzebują.
-- `context.Context` przechowywanego w strukturze. Kontekst jest zawsze pierwszym parametrem funkcji.
-- `context.WithValue` do przekazywania zależności. Tylko dla danych request-scoped (request ID, trace, user ID).
-- Getterów/setterów bez logiki.
-
----
-
-## 5. Procedura: przygotowanie boilerplate (krok po kroku)
-
-1. `go mod init <module-path>`; ustaw wersję Go i `toolchain` w `go.mod`.
-2. Utwórz strukturę katalogów z sekcji 3.
-3. `internal/config`: struct z tagami env, `Load() (Config, error)`, walidacja (port, DSN, timeouty).
-4. `internal/platform/logger`: fabryka `*slog.Logger` (JSON/text wg configu, poziom z env).
-5. `internal/platform/httpserver`: serwer z timeoutami (`ReadHeaderTimeout`, `ReadTimeout`, `WriteTimeout`, `IdleTimeout`) i functional options.
-6. `internal/adapter/http`: router, middleware (request ID, recovery, logging, timeout), `/healthz` (liveness) i `/readyz` (ping DB).
-7. `internal/platform/postgres`: `pgxpool` z konfiguracją, `TxManager`.
-8. `sqlc.yaml`, `migrations/0001_init.sql`, pierwszy przykładowy feature end-to-end (np. `user`: domena → serwis → repo → handler → test).
-9. `internal/app`: composition root (`New(cfg) (*App, error)`, `Run(ctx) error`) z graceful shutdown.
-10. `cmd/api/main.go`: max ~30 linii, tylko `config.Load` → `app.New` → `app.Run`, `os.Exit(1)` przy błędzie.
-11. `Makefile` z celami: `run`, `build`, `test`, `test-integration`, `lint`, `fmt`, `generate` (sqlc, mocki), `migrate-up`, `migrate-down`, `vuln`, `check` (= fmt + lint + test + vuln).
-12. `.golangci.yml`: co najmniej `govet`, `staticcheck`, `errcheck`, `ineffassign`, `unused`, `revive`, `gosec`, `errorlint`, `bodyclose`, `noctx`, `contextcheck`, `gocritic`, formattery `gofumpt` + `goimports`.
-13. `deploy/Dockerfile` multi-stage (`golang:<ver>` → `gcr.io/distroless/static`), `CGO_ENABLED=0`, `-trimpath -ldflags="-s -w -X main.version=..."`, uruchamianie jako non-root.
-14. `deploy/docker-compose.yml`: aplikacja + Postgres do lokalnego developmentu.
-15. CI (`.github/workflows/ci.yml`): `make check` + build obrazu.
-16. `docs/adr/0001-architecture.md`: zapis decyzji z sekcji 2–4.
-17. `README.md`: jak uruchomić lokalnie w ≤ 3 komendach.
-
-**Kryterium ukończenia boilerplate:** `make check` przechodzi, `docker compose up` stawia działający serwis, `curl /healthz` zwraca 200, przykładowy feature ma test jednostkowy i integracyjny.
+### 4.14 What NOT to use (anti-patterns)
+- Global state and singletons (`var db *sql.DB` at package level).
+- An `init()` that does I/O or registers dependencies.
+- Generic "BaseRepository[T]" and abstraction layers carried over from Java/C#.
+- Interface pollution: an interface with one implementation and no tests that need it.
+- A `context.Context` stored in a struct. The context is always a function's first parameter.
+- `context.WithValue` for passing dependencies. Only for request-scoped data (request ID, trace, user ID).
+- Getters/setters without logic.
 
 ---
 
-## 6. Prowadzenie projektu: workflow agenta
+## 5. Procedure: preparing the boilerplate (step by step)
 
-### 6.1 Przed każdą zmianą
-1. Przeczytaj `AGENTS.md`, odpowiednie ADR w `docs/adr/` i istniejący kod w pakiecie, który zmieniasz. **Naśladuj istniejące konwencje** zamiast wprowadzać nowe.
-2. Ustal, w której warstwie leży zmiana (domena / adapter / wiring). Jeśli zmiana wymaga złamania kierunku zależności, zatrzymaj się i zaproponuj alternatywę.
+1. `go mod init <module-path>`; set the Go version and `toolchain` in `go.mod`.
+2. Create the directory layout from section 3.
+3. `internal/config`: a struct with env tags, `Load() (Config, error)`, validation (port, DSN, timeouts).
+4. `internal/platform/logger`: a `*slog.Logger` factory (JSON/text per the config, level from env).
+5. `internal/platform/httpserver`: a server with timeouts (`ReadHeaderTimeout`, `ReadTimeout`, `WriteTimeout`, `IdleTimeout`) and functional options.
+6. `internal/adapter/http`: router, middleware (request ID, recovery, logging, timeout), `/healthz` (liveness) and `/readyz` (DB ping).
+7. `internal/platform/postgres`: `pgxpool` with configuration, `TxManager`.
+8. `sqlc.yaml`, `migrations/0001_init.sql`, a first example feature end to end (e.g. `user`: domain → service → repo → handler → test).
+9. `internal/app`: composition root (`New(cfg) (*App, error)`, `Run(ctx) error`) with graceful shutdown.
+10. `cmd/api/main.go`: at most ~30 lines, only `config.Load` → `app.New` → `app.Run`, `os.Exit(1)` on error.
+11. A `Makefile` with targets: `run`, `build`, `test`, `test-integration`, `lint`, `fmt`, `generate` (sqlc, mocks), `migrate-up`, `migrate-down`, `vuln`, `check` (= fmt + lint + test + vuln).
+12. `.golangci.yml`: at least `govet`, `staticcheck`, `errcheck`, `ineffassign`, `unused`, `revive`, `gosec`, `errorlint`, `bodyclose`, `noctx`, `contextcheck`, `gocritic`, and the `gofumpt` + `goimports` formatters.
+13. A multi-stage `deploy/Dockerfile` (`golang:<ver>` → `gcr.io/distroless/static`), `CGO_ENABLED=0`, `-trimpath -ldflags="-s -w -X main.version=..."`, running as non-root.
+14. `deploy/docker-compose.yml`: the application + Postgres for local development.
+15. CI (`.github/workflows/ci.yml`): `make check` + building the image.
+16. `docs/adr/0001-architecture.md`: a record of the decisions from sections 2–4.
+17. `README.md`: how to run it locally in ≤ 3 commands.
 
-### 6.2 Dodawanie nowego feature'a (checklista)
-1. Kontrakt: zaktualizuj `api/openapi.yaml`, jeśli zmienia się API.
-2. Domena: encja / value object + reguły + błędy domenowe + testy jednostkowe (table-driven).
-3. Use case w serwisie domenowym; porty jako interfejsy w tym samym pakiecie.
-4. Migracja SQL (nowy plik, nigdy edycja już wdrożonej) + zapytania `sqlc` + `make generate`.
-5. Adapter repozytorium + test integracyjny (testcontainers).
-6. Handler HTTP: DTO, walidacja wejścia, mapowanie błędów, test `httptest`.
-7. Wiring w `internal/app`.
-8. `make check` na zielono.
+**Boilerplate done criterion:** `make check` passes, `docker compose up` brings up a working service, `curl /healthz` returns 200, the example feature has a unit test and an integration test.
 
-### 6.3 Zasady kodu
-- Funkcje krótkie, wczesne `return` zamiast zagnieżdżonych `if`.
-- `ctx context.Context` jako pierwszy parametr każdej funkcji robiącej I/O.
-- Każde wywołanie sieciowe ma timeout (przez `ctx` lub klienta).
-- Zero zignorowanych błędów (`_ =` tylko z komentarzem, dlaczego).
-- Nazwy: krótkie w małym zasięgu (`u`, `i`), opisowe w dużym; bez jąkania (`user.User` OK, `user.UserService` → `user.Service`).
-- Komentarze godoc dla wszystkiego eksportowanego; komentarz wyjaśnia *dlaczego*, nie *co*.
-- Generyki tylko tam, gdzie realnie usuwają duplikację (kolekcje, helpery typu `Map`/`Filter` w wąskim zakresie).
+---
 
-### 6.4 Testy
-- Table-driven tests z `t.Run` i nazwanymi przypadkami; `t.Parallel()` gdzie bezpieczne.
-- Domena: bez I/O, fake'i ręczne (struct implementujący port) zamiast ciężkich mocków, gdy to możliwe.
-- Integracja: tag build `//go:build integration`, uruchamiane przez `make test-integration`.
-- Zawsze `go test -race ./...` w CI.
-- Bug fix zaczyna się od testu, który go reprodukuje.
-- Nie gonić za % pokrycia; pokrywać reguły biznesowe i ścieżki błędów.
+## 6. Running the project: the agent's workflow
 
-### 6.5 Zależności i wersje
-- `go get` tylko po uzasadnieniu (sekcja 2); po zmianie `go mod tidy`.
-- Regularnie: aktualizacja zależności + `govulncheck`. Aktualizacje major tylko w osobnym PR.
+### 6.1 Before every change
+1. Read `AGENTS.md`, the relevant ADRs in `docs/adr/` and the existing code in the package you are changing. **Follow the existing conventions** instead of introducing new ones.
+2. Determine which layer the change belongs to (domain / adapter / wiring). If the change requires breaking the dependency direction, stop and propose an alternative.
 
-### 6.6 Commity i PR-y
-- Małe, atomowe zmiany; jeden PR = jedna rzecz.
+### 6.2 Adding a new feature (checklist)
+1. Contract: update `api/openapi.yaml` if the API changes.
+2. Domain: entity / value object + rules + domain errors + unit tests (table-driven).
+3. A use case in the domain service; ports as interfaces in the same package.
+4. An SQL migration (a new file, never an edit of one already deployed) + `sqlc` queries + `make generate`.
+5. A repository adapter + an integration test (testcontainers).
+6. An HTTP handler: DTO, input validation, error mapping, an `httptest` test.
+7. Wiring in `internal/app`.
+8. `make check` green.
+
+### 6.3 Code rules
+- Short functions, early `return` instead of nested `if`s.
+- `ctx context.Context` as the first parameter of every function that does I/O.
+- Every network call has a timeout (through `ctx` or the client).
+- Zero ignored errors (`_ =` only with a comment saying why).
+- Names: short in a small scope (`u`, `i`), descriptive in a large one; no stuttering (`user.User` is OK, `user.UserService` → `user.Service`).
+- Godoc comments for everything exported; a comment explains *why*, not *what*.
+- Generics only where they really remove duplication (collections, `Map`/`Filter`-style helpers in a narrow scope).
+
+### 6.4 Tests
+- Table-driven tests with `t.Run` and named cases; `t.Parallel()` where safe.
+- Domain: no I/O, hand-written fakes (a struct implementing the port) instead of heavy mocks, when possible.
+- Integration: the `//go:build integration` build tag, run by `make test-integration`.
+- Always `go test -race ./...` in CI.
+- A bug fix starts with a test that reproduces it.
+- Do not chase a coverage %; cover business rules and error paths.
+
+### 6.5 Dependencies and versions
+- `go get` only with a justification (section 2); `go mod tidy` after a change.
+- Regularly: update dependencies + `govulncheck`. Major upgrades only in a separate PR.
+
+### 6.6 Commits and PRs
+- Small, atomic changes; one PR = one thing.
 - Conventional Commits (`feat:`, `fix:`, `refactor:`, `test:`, `chore:`, `docs:`).
-- Refaktoryzacja i zmiana zachowania nigdy w tym samym commicie.
-- Opis PR: co, dlaczego, jak przetestowano, wpływ na migracje/konfigurację.
+- Never refactoring and a behaviour change in the same commit.
+- PR description: what, why, how it was tested, impact on migrations/configuration.
 
-### 6.7 Observability i bezpieczeństwo
-- Każdy request ma request ID w logach i nagłówku odpowiedzi; trace ID propagowany przez `ctx`.
-- Logi bez danych wrażliwych (hasła, tokeny, PII). Sekrety tylko z env/secret managera, nigdy w repo.
-- Walidacja całego wejścia z zewnątrz na granicy (adapter HTTP), limity rozmiaru body (`http.MaxBytesReader`).
-- Zapytania SQL wyłącznie parametryzowane (sqlc to wymusza).
+### 6.7 Observability and security
+- Every request has a request ID in the logs and in a response header; the trace ID is propagated through `ctx`.
+- Logs without sensitive data (passwords, tokens, PII). Secrets only from env/a secret manager, never in the repo.
+- Validate all external input at the boundary (the HTTP adapter), body size limits (`http.MaxBytesReader`).
+- SQL queries parameterized only (sqlc enforces this).
 
 ---
 
-## 7. Decyzje architektoniczne (ADR)
+## 7. Architecture decisions (ADR)
 
-Każda decyzja, która jest trudna do odwrócenia albo odbiega od tego dokumentu (nowa zależność, nowy wzorzec, zmiana struktury, broker, cache), dostaje plik `docs/adr/NNNN-tytul.md`:
+Every decision that is hard to reverse or departs from this document (a new dependency, a new pattern, a structural change, a broker, a cache) gets a `docs/adr/NNNN-title.md` file:
 
 ```
-# NNNN. Tytuł
+# NNNN. Title
 Status: proposed | accepted | superseded by NNNN
-Kontekst: jaki problem rozwiązujemy
-Decyzja: co wybieramy
-Konsekwencje: plusy, minusy, co zmienia się w kodzie
-Alternatywy: co odrzuciliśmy i dlaczego
+Context: what problem we are solving
+Decision: what we choose
+Consequences: pros, cons, what changes in the code
+Alternatives: what we rejected and why
 ```
 
 ---
 
 ## 8. Definition of Done
 
-Zmiana jest skończona, gdy:
+A change is done when:
 
-- [ ] `make check` przechodzi (fmt, lint, testy z `-race`, govulncheck).
-- [ ] Nowa logika ma testy; bug fix ma test regresyjny.
-- [ ] Kierunek zależności zachowany (domena nie importuje infrastruktury).
-- [ ] Migracje są nowymi plikami i mają `down`.
-- [ ] Konfiguracja: nowe zmienne env opisane w README i mają walidację.
-- [ ] OpenAPI / ADR / README zaktualizowane, jeśli dotyczy.
-- [ ] Brak TODO bez numeru zadania.
+- [ ] `make check` passes (fmt, lint, tests with `-race`, govulncheck).
+- [ ] New logic has tests; a bug fix has a regression test.
+- [ ] The dependency direction is preserved (the domain does not import infrastructure).
+- [ ] Migrations are new files and have a `down`.
+- [ ] Configuration: new env variables are described in the README and validated.
+- [ ] OpenAPI / ADR / README updated, if applicable.
+- [ ] No TODO without a task number.
 
-Na koniec każdego zadania raportuj krótko: co zmieniłeś, jakie decyzje podjąłeś (i czy wymagają ADR), co wymaga uwagi człowieka.
+At the end of every task, report briefly: what you changed, which decisions you made (and whether they need an ADR), what needs human attention.
