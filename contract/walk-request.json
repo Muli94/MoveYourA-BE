@@ -1,0 +1,11 @@
+{
+  "clientWalkId": "6f1c0b8e-2f0a-4c2e-9a51-6f0e3d7b1a2c",
+  "startedAt": "2026-12-01T10:00:00Z",
+  "endedAt": "2026-12-01T10:51:00Z",
+  "timeZone": "Europe/Warsaw",
+  "distanceMeters": 4080,
+  "durationSeconds": 3060,
+  "outcome": "completed",
+  "requestedDistanceMeters": 4000,
+  "routeDistanceMeters": 4120
+}

@@ -1,0 +1,71 @@
+{
+  "polyline": [
+    [
+      21.0122,
+      52.2297
+    ],
+    [
+      21.012212,
+      52.2309
+    ],
+    [
+      21.0135,
+      52.2321
+    ],
+    [
+      21.0158,
+      52.2315
+    ],
+    [
+      21.0149,
+      52.2301
+    ],
+    [
+      21.0122,
+      52.2297
+    ]
+  ],
+  "distanceMeters": 1234.6,
+  "durationSeconds": 888.8,
+  "instructions": [
+    {
+      "text": "Head north on Marszałkowska",
+      "type": 11,
+      "name": "Marszałkowska",
+      "distanceMeters": 600.2,
+      "durationSeconds": 432.1,
+      "wayPoints": [
+        0,
+        2
+      ]
+    },
+    {
+      "text": "Turn right",
+      "type": 1,
+      "name": "",
+      "distanceMeters": 634.4,
+      "durationSeconds": 456.7,
+      "wayPoints": [
+        2,
+        5
+      ]
+    },
+    {
+      "text": "Arrive at your destination",
+      "type": 10,
+      "name": "",
+      "distanceMeters": 0,
+      "durationSeconds": 0,
+      "wayPoints": [
+        5,
+        5
+      ]
+    }
+  ],
+  "bbox": [
+    21.0122,
+    52.2297,
+    21.0158,
+    52.2321
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "displayName": "Walker 6f1c0b",
+  "walkingSince": "2026-11",
+  "week": {
+    "distanceMeters": 4080,
+    "goalMeters": 15000,
+    "walkCount": 1,
+    "streakWeeks": 1
+  },
+  "ranking": {
+    "month": "2026-12",
+    "place": 2,
+    "rankedCount": 4,
+    "distanceMeters": 4080
+  },
+  "allTime": {
+    "distanceMeters": 8160,
+    "walkCount": 2,
+    "durationSeconds": 6120
+  },
+  "records": {
+    "longestWalkMeters": 4080,
+    "longestStreakWeeks": 1,
+    "averageWalkMeters": 4080
+  }
+}

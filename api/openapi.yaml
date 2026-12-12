@@ -1,0 +1,403 @@
+openapi: 3.1.0
+info:
+  title: moveyoura-api
+  version: 0.1.0
+  description: |
+    Backend of MoveYourA (Rusz Dupę). The app uses `POST /walks/loop`, `POST /walks`, `GET /me/profile` and
+    `GET /rankings/monthly`; golden examples of their answers are `contract/*-response.json`, which the server's
+    tests enforce. Every non-2xx body is an Error. Only `POST /walks` and `GET /me/profile` answer 401.
+    Sign-in: `Authorization: Bearer <token>`; until the provider is chosen, AUTH_MODE=dev accepts
+    `dev:<uuid>` and `dev:<uuid>:pro` (docs/adr/0003-profile-and-ranking.md).
+servers:
+  - url: http://localhost:8080
+paths:
+  /walks/loop:
+    post:
+      summary: Generate one walking loop from a point
+      operationId: generateLoop
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/LoopRequest" }
+      responses:
+        "200":
+          description: The loop
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/LoopRoute" }
+        "400": { $ref: "#/components/responses/BadRequestOrTooLarge" }
+        "422": { $ref: "#/components/responses/NoRoute" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "500": { $ref: "#/components/responses/Internal" }
+        "502": { $ref: "#/components/responses/UpstreamUnavailable" }
+        "503": { $ref: "#/components/responses/QuotaExhausted" }
+        "504": { $ref: "#/components/responses/UpstreamUnavailable" }
+  /walks:
+    post:
+      summary: Record one finished walk
+      description: |
+        Idempotent on clientWalkId per user: a repeat returns the stored walk with 200 and changes nothing.
+        A well-formed but implausible walk is stored as `flagged` and does not count.
+      operationId: recordWalk
+      security: [{ bearer: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/WalkRequest" }
+      responses:
+        "201":
+          description: The walk was stored
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Walk" }
+        "200":
+          description: The walk had been uploaded before; this is the stored one
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Walk" }
+        "400": { $ref: "#/components/responses/BadRequestOrTooLarge" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "422":
+          description: "`invalid_walk`: `fields` names every invalid field"
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "500": { $ref: "#/components/responses/Internal" }
+  /me/profile:
+    get:
+      summary: Everything the Profile screen shows
+      operationId: getProfile
+      security: [{ bearer: [] }]
+      parameters:
+        - $ref: "#/components/parameters/TimeZone"
+      responses:
+        "200":
+          description: The profile
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Profile" }
+        "400": { $ref: "#/components/responses/BadRequestOrTooLarge" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "500": { $ref: "#/components/responses/Internal" }
+  /rankings/monthly:
+    get:
+      summary: One page of a month's public ranking
+      description: |
+        Public: without a valid token the caller is anonymous; an invalid token is never a 401 here.
+        Only Pro members with a distance above 0 are ranked.
+      operationId: getMonthlyRanking
+      security: [{}, { bearer: [] }]
+      parameters:
+        - name: month
+          in: query
+          required: false
+          description: YYYY-MM; the current month in X-Time-Zone (UTC without it) when omitted
+          schema: { type: string, pattern: "^[0-9]{4}-[0-9]{2}$" }
+        - name: limit
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 100, default: 50 }
+        - name: cursor
+          in: query
+          required: false
+          description: nextCursor of the previous page
+          schema: { type: string }
+        - $ref: "#/components/parameters/TimeZone"
+      responses:
+        "200":
+          description: The page
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MonthlyRanking" }
+        "400": { $ref: "#/components/responses/BadRequestOrTooLarge" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "500": { $ref: "#/components/responses/Internal" }
+  /usage/daily:
+    get:
+      summary: Routing attempts of one UTC day, by outcome
+      description: Aggregate counts only, no locations. Operational, not used by the app.
+      operationId: dailyUsage
+      parameters:
+        - name: date
+          in: query
+          required: false
+          description: YYYY-MM-DD in UTC; today when omitted. A future day is a 400.
+          schema: { type: string, format: date }
+      responses:
+        "200":
+          description: The summary
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DailyUsage" }
+        "400": { $ref: "#/components/responses/BadRequestOrTooLarge" }
+        "500": { $ref: "#/components/responses/Internal" }
+  /healthz:
+    get:
+      summary: Liveness
+      operationId: healthz
+      responses:
+        "200":
+          description: The process is up
+          content:
+            application/json:
+              schema:
+                type: object
+                properties: { status: { const: ok } }
+  /readyz:
+    get:
+      summary: Readiness (the database answers)
+      operationId: readyz
+      responses:
+        "200":
+          description: Ready for traffic
+          content:
+            application/json:
+              schema:
+                type: object
+                properties: { status: { const: ready } }
+        "503":
+          description: "`not_ready`: the database is unreachable"
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+components:
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer
+  parameters:
+    TimeZone:
+      name: X-Time-Zone
+      in: header
+      required: false
+      description: The device's IANA time zone, such as Europe/Warsaw; "this week" and "this month" are cut in it. UTC when absent.
+      schema: { type: string }
+  headers:
+    RetryAfter:
+      description: Seconds to wait before trying again
+      schema: { type: integer, minimum: 1 }
+    RequestID:
+      description: The request's ID, also in the server logs. An incoming sane X-Request-ID is kept.
+      schema: { type: string }
+  responses:
+    BadRequestOrTooLarge:
+      description: "`bad_request`: invalid input; `distance_too_large`: above MAX_DISTANCE_METERS or refused by routing"
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    NoRoute:
+      description: "`no_route`: no loop from this point; another seed may work"
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    RateLimited:
+      description: "`rate_limited`: this client, or the per-minute routing budget"
+      headers:
+        Retry-After: { $ref: "#/components/headers/RetryAfter" }
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    QuotaExhausted:
+      description: "`quota_exhausted`: the daily routing budget, or the provider reported its quota spent"
+      headers:
+        Retry-After: { $ref: "#/components/headers/RetryAfter" }
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    UpstreamUnavailable:
+      description: "`upstream_unavailable`: routing failed (502) or timed out (504)"
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    Unauthorized:
+      description: "`unauthorized`: no valid sign-in token"
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    Internal:
+      description: "`internal`: a bug in this server"
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+  schemas:
+    Error:
+      type: object
+      required: [code, message]
+      properties:
+        code:
+          type: string
+          enum: [bad_request, distance_too_large, no_route, rate_limited, quota_exhausted, upstream_unavailable, unauthorized, invalid_walk, not_found, not_ready, internal]
+        message:
+          type: string
+          description: For developers; never shown to users.
+        fields:
+          type: object
+          description: Only with invalid_walk. Field name → why it is invalid.
+          additionalProperties: { type: string }
+    LoopRequest:
+      type: object
+      required: [lat, lon, distanceMeters]
+      properties:
+        lat: { type: number, minimum: -90, maximum: 90 }
+        lon: { type: number, minimum: -180, maximum: 180 }
+        distanceMeters:
+          type: integer
+          description: MIN_DISTANCE_METERS..MAX_DISTANCE_METERS (default 1000..100000)
+        seed: { type: integer, minimum: 0, maximum: 2147483647, description: Another seed gives another loop }
+        language: { type: string, enum: [pl, en], default: pl }
+    LoopRoute:
+      type: object
+      required: [polyline, distanceMeters, durationSeconds, instructions, bbox]
+      properties:
+        polyline:
+          type: array
+          minItems: 2
+          description: "[lon, lat] pairs, 6 decimals; the first equals the last"
+          items: { $ref: "#/components/schemas/Position" }
+        distanceMeters: { type: number }
+        durationSeconds: { type: number }
+        instructions:
+          type: array
+          items: { $ref: "#/components/schemas/Instruction" }
+        bbox:
+          type: array
+          description: "[minLon, minLat, maxLon, maxLat] of the polyline"
+          minItems: 4
+          maxItems: 4
+          items: { type: number }
+    Position:
+      type: array
+      minItems: 2
+      maxItems: 2
+      items: { type: number }
+    Instruction:
+      type: object
+      required: [text, type, name, distanceMeters, durationSeconds, wayPoints]
+      properties:
+        text: { type: string, description: In the requested language }
+        type: { type: integer, description: openrouteservice step type }
+        name: { type: string, description: 'Street, "" when unnamed' }
+        distanceMeters: { type: number }
+        durationSeconds: { type: number }
+        wayPoints:
+          type: array
+          minItems: 2
+          maxItems: 2
+          items: { type: integer, minimum: 0 }
+    DailyUsage:
+      type: object
+      required: [date, total, byOutcome]
+      properties:
+        date: { type: string, format: date }
+        total: { type: integer }
+        byOutcome:
+          type: object
+          description: Every outcome, zero when unseen
+          additionalProperties: { type: integer }
+          propertyNames:
+            enum: [served, no_route, distance_too_large, rate_limited, quota_exhausted, upstream_timeout, upstream_unavailable, canceled]
+    WalkRequest:
+      type: object
+      required: [clientWalkId, startedAt, endedAt, timeZone, distanceMeters, durationSeconds, outcome, requestedDistanceMeters, routeDistanceMeters]
+      properties:
+        clientWalkId: { type: string, format: uuid, description: Made by the app; makes the upload idempotent }
+        startedAt: { type: string, format: date-time }
+        endedAt: { type: string, format: date-time }
+        timeZone: { type: string, description: The device's IANA time zone at the start; the walk's date is cut in it }
+        distanceMeters: { type: integer, minimum: 0, description: Distance actually walked }
+        durationSeconds: { type: integer, minimum: 0, description: Time actually walked }
+        outcome: { type: string, enum: [completed, ended_early] }
+        requestedDistanceMeters: { type: integer, minimum: 1, description: The distance picked on the wheel }
+        routeDistanceMeters: { type: integer, minimum: 1, description: The generated loop's length }
+    Walk:
+      type: object
+      required: [id, clientWalkId, startedAt, endedAt, timeZone, localStartDate, distanceMeters, durationSeconds, outcome, status, month, monthDistanceAddedMeters]
+      properties:
+        id: { type: string, format: uuid }
+        clientWalkId: { type: string, format: uuid }
+        startedAt: { type: string, format: date-time }
+        endedAt: { type: string, format: date-time }
+        timeZone: { type: string }
+        localStartDate: { type: string, format: date }
+        distanceMeters: { type: integer }
+        durationSeconds: { type: integer }
+        outcome: { type: string, enum: [completed, ended_early] }
+        status:
+          type: string
+          enum: [counted, under_minimum, flagged]
+          description: Only counted walks enter Profile and Ranking
+        month: { type: string, description: YYYY-MM the walk counts for }
+        monthDistanceAddedMeters:
+          type: integer
+          description: What the walk added to that month's ranking; 0 unless counted and uploaded within 7 days
+    Profile:
+      type: object
+      required: [displayName, walkingSince, week, ranking, allTime, records]
+      properties:
+        displayName: { type: string }
+        walkingSince: { type: string, description: YYYY-MM of the first counted walk, or of the account without walks }
+        week:
+          type: object
+          required: [distanceMeters, goalMeters, walkCount, streakWeeks]
+          properties:
+            distanceMeters: { type: integer }
+            goalMeters: { type: integer }
+            walkCount: { type: integer }
+            streakWeeks: { type: integer }
+        ranking:
+          description: null when the walker is not ranked this month (no Pro or no distance)
+          oneOf:
+            - type: "null"
+            - type: object
+              required: [month, place, rankedCount, distanceMeters]
+              properties:
+                month: { type: string }
+                place: { type: integer, minimum: 1 }
+                rankedCount: { type: integer }
+                distanceMeters: { type: integer }
+        allTime:
+          type: object
+          required: [distanceMeters, walkCount, durationSeconds]
+          properties:
+            distanceMeters: { type: integer }
+            walkCount: { type: integer }
+            durationSeconds: { type: integer }
+        records:
+          type: object
+          description: Every field is null before the first counted walk
+          required: [longestWalkMeters, longestStreakWeeks, averageWalkMeters]
+          properties:
+            longestWalkMeters: { type: [integer, "null"] }
+            longestStreakWeeks: { type: [integer, "null"] }
+            averageWalkMeters: { type: [integer, "null"], description: Rounded to whole metres }
+    RankingEntry:
+      type: object
+      required: [walkerId, displayName, place, distanceMeters, isCurrentWalker]
+      properties:
+        walkerId: { type: string, format: uuid }
+        displayName: { type: string }
+        place: { type: integer, minimum: 1, description: "Competition rank: 1, 2, 2, 4" }
+        distanceMeters: { type: integer }
+        isCurrentWalker: { type: boolean }
+    MonthlyRanking:
+      type: object
+      required: [month, rankedCount, entries, currentWalkerEntry, nextCursor, viewer]
+      properties:
+        month: { type: string }
+        rankedCount: { type: integer, description: Pro members with a distance above 0 }
+        entries:
+          type: array
+          items: { $ref: "#/components/schemas/RankingEntry" }
+        currentWalkerEntry:
+          description: The caller's row, also outside the page; only for a ranked Pro caller
+          oneOf:
+            - type: "null"
+            - $ref: "#/components/schemas/RankingEntry"
+        nextCursor: { type: [string, "null"] }
+        viewer:
+          type: string
+          enum: [anonymous, free, pro]
+          description: Which bottom bar the app shows

@@ -1,0 +1,58 @@
+{
+  "type": "FeatureCollection",
+  "bbox": [21.0122, 52.2297, 21.0158, 52.2321],
+  "features": [
+    {
+      "bbox": [21.0122, 52.2297, 21.0158, 52.2321],
+      "type": "Feature",
+      "properties": {
+        "segments": [
+          {
+            "distance": 1234.56,
+            "duration": 888.84,
+            "steps": [
+              {
+                "distance": 600.2,
+                "duration": 432.1,
+                "type": 11,
+                "instruction": "Head north on Marszałkowska",
+                "name": "Marszałkowska",
+                "way_points": [0, 2]
+              },
+              {
+                "distance": 634.36,
+                "duration": 456.74,
+                "type": 1,
+                "instruction": "Turn right",
+                "name": "-",
+                "way_points": [2, 5]
+              },
+              {
+                "distance": 0,
+                "duration": 0,
+                "type": 10,
+                "instruction": "Arrive at your destination",
+                "name": "-",
+                "way_points": [5, 5]
+              }
+            ]
+          }
+        ],
+        "summary": { "distance": 1234.56, "duration": 888.84 },
+        "way_points": [0, 5]
+      },
+      "geometry": {
+        "coordinates": [
+          [21.0122, 52.2297],
+          [21.01221234, 52.2309],
+          [21.0135, 52.2321],
+          [21.0158, 52.2315],
+          [21.0149, 52.2301],
+          [21.0122, 52.2297]
+        ],
+        "type": "LineString"
+      }
+    }
+  ],
+  "metadata": { "service": "routing" }
+}

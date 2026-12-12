@@ -1,0 +1,29 @@
+{
+  "month": "2026-12",
+  "rankedCount": 4,
+  "entries": [
+    {
+      "walkerId": "aa000000-0000-0000-0000-000000000001",
+      "displayName": "Marta Wiśniewska",
+      "place": 1,
+      "distanceMeters": 11720,
+      "isCurrentWalker": false
+    },
+    {
+      "walkerId": "6f1c0b8e-2f0a-4c2e-9a51-6f0e3d7b1a2c",
+      "displayName": "Walker 6f1c0b",
+      "place": 2,
+      "distanceMeters": 4080,
+      "isCurrentWalker": true
+    }
+  ],
+  "currentWalkerEntry": {
+    "walkerId": "6f1c0b8e-2f0a-4c2e-9a51-6f0e3d7b1a2c",
+    "displayName": "Walker 6f1c0b",
+    "place": 2,
+    "distanceMeters": 4080,
+    "isCurrentWalker": true
+  },
+  "nextCursor": "bzI",
+  "viewer": "pro"
+}

@@ -1,0 +1,14 @@
+{
+  "id": "00000000-0000-0000-0000-000000000001",
+  "clientWalkId": "6f1c0b8e-2f0a-4c2e-9a51-6f0e3d7b1a2c",
+  "startedAt": "2026-12-01T10:00:00Z",
+  "endedAt": "2026-12-01T10:51:00Z",
+  "timeZone": "Europe/Warsaw",
+  "localStartDate": "2026-12-01",
+  "distanceMeters": 4080,
+  "durationSeconds": 3060,
+  "outcome": "completed",
+  "status": "counted",
+  "month": "2026-12",
+  "monthDistanceAddedMeters": 4080
+}

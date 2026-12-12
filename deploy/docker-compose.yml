@@ -1,0 +1,49 @@
+# Local development only: the credentials below are not secrets and never reach a deployed database.
+name: moveyoura-api
+
+services:
+  db:
+    image: postgres:18.7
+    environment:
+      POSTGRES_USER: moveyoura
+      POSTGRES_PASSWORD: moveyoura
+      POSTGRES_DB: moveyoura
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "moveyoura", "-d", "moveyoura"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  migrate:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+      target: migrate
+    command: ["postgres", "postgres://moveyoura:moveyoura@db:5432/moveyoura?sslmode=disable", "up"]
+    depends_on:
+      db:
+        condition: service_healthy
+
+  api:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+      target: runtime
+    env_file:
+      - path: ../.env
+        required: false
+    environment:
+      DATABASE_URL: postgres://moveyoura:moveyoura@db:5432/moveyoura?sslmode=disable
+      PORT: "8080"
+    ports:
+      - "8080:8080"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+volumes:
+  pgdata:
